@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kết quả thanh toán - Quản lý chung cư</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .container {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        text-align: center;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        max-width: 500px;
+        width: 100%;
+      }
+
+      .success-icon {
+        width: 100px;
+        height: 100px;
+        background: #4caf50;
+        border-radius: 50%;
+        margin: 0 auto 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 50px;
+        color: white;
+      }
+
+      .failed-icon {
+        background: #f44336;
+      }
+
+      h1 {
+        color: #333;
+        margin-bottom: 20px;
+        font-size: 28px;
+      }
+
+      .order-info {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        margin: 20px 0;
+      }
+
+      .btn {
+        background: #007bff;
+        color: white;
+        padding: 15px 30px;
+        border: none;
+        border-radius: 25px;
+        font-size: 16px;
+        cursor: pointer;
+        margin: 10px;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+      }
+
+      .btn:hover {
+        background: #0056b3;
+        transform: translateY(-2px);
+      }
+
+      .btn-secondary {
+        background: #6c757d;
+      }
+
+      .btn-secondary:hover {
+        background: #545b62;
+      }
+
+      .loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+      }
+
+      .spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #3498db;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-bottom: 20px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" id="container">
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <h1>Đang xử lý kết quả thanh toán...</h1>
+        <p>Vui lòng chờ trong giây lát.</p>
+      </div>
+    </div>
+
+    <script>
+      // Lấy URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      const orderId = urlParams.get("orderId");
+      const isSuccess = window.location.pathname.includes("payment-success");
+
+      // Hiển thị kết quả
+      setTimeout(() => {
+        const container = document.getElementById("container");
+
+        if (isSuccess) {
+          container.innerHTML = `
+                    <div class="success-icon">✓</div>
+                    <h1>Thanh toán thành công!</h1>
+                    <p>Cảm ơn bạn đã thanh toán dịch vụ.</p>
+                    <div class="order-info">
+                        <strong>Mã giao dịch:</strong> ${orderId || "N/A"}
+                        <br><br>
+                        Trạng thái thanh toán của bạn đã được cập nhật trong hệ thống.
+                    </div>
+                    <a href="quanlychungcu://payment-success?orderId=${orderId}" class="btn">
+                        Quay lại ứng dụng
+                    </a>
+                    <button onclick="window.close()" class="btn btn-secondary">
+                        Đóng cửa sổ
+                    </button>
+                `;
+        } else {
+          container.innerHTML = `
+                    <div class="success-icon failed-icon">✗</div>
+                    <h1>Thanh toán thất bại!</h1>
+                    <p>Rất tiếc, giao dịch của bạn không thành công.</p>
+                    <div class="order-info">
+                        <strong>Mã giao dịch:</strong> ${orderId || "N/A"}
+                        <br><br>
+                        Vui lòng thử lại hoặc liên hệ hỗ trợ nếu vấn đề tiếp tục xảy ra.
+                    </div>
+                    <a href="quanlychungcu://payment-failed?orderId=${orderId}" class="btn">
+                        Quay lại ứng dụng
+                    </a>
+                    <button onclick="window.close()" class="btn btn-secondary">
+                        Đóng cửa sổ
+                    </button>
+                `;
+        }
+      }, 2000);
+
+      // Auto redirect sau 10 giây nếu không có tương tác
+      setTimeout(() => {
+        if (isSuccess) {
+          window.location.href = `quanlychungcu://payment-success?orderId=${orderId}`;
+        } else {
+          window.location.href = `quanlychungcu://payment-failed?orderId=${orderId}`;
+        }
+      }, 10000);
+    </script>
+  </body>
+</html>
